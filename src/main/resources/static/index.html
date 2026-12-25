@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Учебная платформа</title>
+    <link rel="stylesheet" href="/platform.css">
+    <script defer src="/platform.js"></script>
+</head>
+<body>
+<header>
+    <h1>Учебная платформа</h1>
+    <label for="student">Студент</label>
+    <select id="student"><option value="">Выберите студента</option></select>
+</header>
+<main>
+    <aside>
+        <h2>Курсы</h2>
+        <nav id="catalog" aria-label="Курсы"></nav>
+    </aside>
+    <section id="workspace" aria-label="Содержание курса">
+        <p id="status" role="status" aria-live="polite"></p>
+        <article id="course"><p>Выберите курс из каталога.</p></article>
+    </section>
+</main>
+</body>
+</html>
