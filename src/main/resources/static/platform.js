@@ -151,10 +151,9 @@ function moduleSection(module, studentId, submissions) {
         section.append(element('h4', lesson.title));
         if (lesson.content) section.append(element('p', lesson.content));
         for (const material of lesson.materials) {
-            const url = new URL(material.url, location.origin);
-            if (!url || !['http:', 'https:'].includes(url.protocol)) continue;
+            if (!/^https?:\/\//i.test(material.url)) continue;
             const link = element('a', material.title);
-            link.href = url.href;
+            link.href = material.url;
             const paragraph = element('p');
             paragraph.append(link);
             section.append(paragraph);

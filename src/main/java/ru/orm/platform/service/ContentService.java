@@ -7,6 +7,8 @@ import ru.orm.platform.dto.CatalogData.*;
 import ru.orm.platform.entity.*;
 import ru.orm.platform.repository.*;
 
+import java.net.URI;
+
 import static ru.orm.platform.service.Entities.require;
 
 @Service
@@ -131,6 +133,17 @@ public class ContentService {
 
     private static void apply(Material material, MaterialInput input) {
         material.setTitle(input.title().strip());
-        material.setUrl(input.url().strip());
+        String url = input.url().strip();
+        URI uri;
+        try {
+            uri = URI.create(url);
+        } catch (IllegalArgumentException exception) {
+            throw PlatformException.invalid("Укажите корректную ссылку на материал");
+        }
+        if (uri.getHost() == null || !("https".equalsIgnoreCase(uri.getScheme())
+                || "http".equalsIgnoreCase(uri.getScheme()))) {
+            throw PlatformException.invalid("Ссылка на материал должна использовать HTTP или HTTPS");
+        }
+        material.setUrl(url);
     }
 }

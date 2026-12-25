@@ -1,5 +1,7 @@
 package ru.orm.platform.web;
 
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.MessageSource;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -13,10 +15,14 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import ru.orm.platform.service.PlatformException;
 
+import java.util.Locale;
 import java.util.Map;
 
 @RestControllerAdvice
+@RequiredArgsConstructor
 public class ApiErrors {
+    private final MessageSource messages;
+
     @ExceptionHandler(PlatformException.class)
     public ProblemDetail businessError(PlatformException error) {
         HttpStatus status = switch (error.kind()) {
@@ -31,7 +37,7 @@ public class ApiErrors {
     public ProblemDetail invalidFields(MethodArgumentNotValidException error) {
         ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, "Проверьте поля запроса");
         problem.setProperty("errors", error.getBindingResult().getFieldErrors().stream()
-                .map(ApiErrors::fieldError).toList());
+                .map(this::fieldError).toList());
         return problem;
     }
 
@@ -61,8 +67,9 @@ public class ApiErrors {
         return problem;
     }
 
-    private static Map<String, String> fieldError(FieldError error) {
-        String message = error.getDefaultMessage();
-        return Map.of("field", error.getField(), "message", message == null ? "Некорректное значение" : message);
+    private Map<String, String> fieldError(FieldError error) {
+        String message = messages.getMessage(error.getCode(), error.getArguments(),
+                "Некорректное значение", Locale.forLanguageTag("ru"));
+        return Map.of("field", error.getField(), "message", message);
     }
 }
